@@ -234,7 +234,8 @@ public final class SecurityUtil {
     public static String generateJwtToAuthenticateUserLogin(Delegator delegator, String userLoginId, String purpose)
             throws GenericEntityException {
         GenericValue userLogin = EntityQuery.use(delegator).from("UserLogin").where("userLoginId", userLoginId).queryOne();
-        Map<String, String> claims = UtilMisc.toMap("userLoginId", userLogin.getString("userLoginId"), "purpose", purpose);
+        Map<String, String> claims = UtilMisc.toMap("userLoginId", userLogin.getString("userLoginId"),
+                "sub", userLogin.getString("userLoginId"), "purpose", purpose);
         return JWTManager.createJwt(delegator, claims,
                 userLogin.getString("userLoginId") + userLogin.getString("currentPassword"), -1);
     }
@@ -252,13 +253,13 @@ public final class SecurityUtil {
      * for another (e.g. establishing a full login session).
      */
     public static boolean authenticateUserLoginByJWT(Delegator delegator, String userLoginId, String jwtToken, String purpose) {
-        if (UtilValidate.isNotEmpty(jwtToken)) {
+        if (UtilValidate.isNotEmpty(userLoginId) && UtilValidate.isNotEmpty(jwtToken)) {
             try {
                 GenericValue userLogin = EntityQuery.use(delegator).from("UserLogin").where("userLoginId", userLoginId).queryOne();
-                if (userLoginId != null) {
+                if (userLogin != null) {
                     Map<String, Object> claims = JWTManager.validateToken(delegator, jwtToken,
                             userLogin.getString("userLoginId") + userLogin.getString("currentPassword"));
-                    return (!ServiceUtil.isError(claims)) && userLoginId.equals(claims.get("userLoginId"))
+                    return (!ServiceUtil.isError(claims)) && userLoginId.equals(JWTManager.getUserLoginId(claims))
                             && purpose.equals(claims.get("purpose"));
                 }
             } catch (GenericEntityException e) {
