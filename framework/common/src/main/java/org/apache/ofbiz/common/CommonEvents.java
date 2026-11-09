@@ -378,6 +378,7 @@ public class CommonEvents {
         String securedUserLoginId = LoginWorker.getSecuredUserLoginId(request);
         if (securedUserLoginId != null) {
             types.put("userLoginId", securedUserLoginId);
+            types.put("sub", securedUserLoginId);
             // 30 seconds seems plenty enough OOTB to compensate for possible time difference
             // If you cross issue with this value you should use the same NTP server for both sides
             // Custom projects might want set a lower value for security reason

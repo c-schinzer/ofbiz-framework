@@ -63,8 +63,8 @@ public class TokenFilter implements Filter {
         String token = JWTManager.getHeaderAuthBearerToken(httpRequest);
 
         if (UtilValidate.isNotEmpty(token)) {
-            Map<String, Object> result = JWTManager.validateToken(token, JWTManager.getJWTKey(delegator));
-            String userLoginId = (String) result.get("userLoginId");
+            Map<String, Object> result = JWTManager.validateToken(delegator, token);
+            String userLoginId = JWTManager.getUserLoginId(result);
             if (UtilValidate.isNotEmpty(result.get(ModelService.ERROR_MESSAGE))) {
                 httpResponse.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 httpRequest.setAttribute("_ERROR_MESSAGE_", UtilProperties.getMessage("SecurityextUiLabels",
@@ -90,6 +90,11 @@ public class TokenFilter implements Filter {
                             "loginservices.sorry_problem_processing_request_error_try_later", locale));
                     CommonEvents.jsonResponseFromRequestAttributes(httpRequest, httpResponse);
                 }
+            } else {
+                httpResponse.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                httpRequest.setAttribute("_ERROR_MESSAGE_", UtilProperties.getMessage("SecurityextUiLabels",
+                        "loginservices.sorry_problem_processing_request_error", locale));
+                CommonEvents.jsonResponseFromRequestAttributes(httpRequest, httpResponse);
             }
         } else {
             chain.doFilter(httpRequest, httpResponse);

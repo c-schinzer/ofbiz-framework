@@ -1142,9 +1142,11 @@ public final class LoginWorker {
             if (securedCookie.isPresent()) {
                 try {
                     DecodedJWT jwt = JWT.decode(securedCookie.get().getValue());
+                    String userLoginId = JWTManager.getUserLoginIdFromUnverifiedClaims(
+                            jwt.getClaim("userLoginId").asString(), jwt.getSubject());
                     if (SecurityUtil.authenticateUserLoginByJWT(delegator,
-                            jwt.getClaim("userLoginId").asString(), jwt.getToken())) {
-                        return jwt.getClaim("userLoginId").asString();
+                            userLoginId, jwt.getToken())) {
+                        return userLoginId;
                     }
                 } catch (Exception failed) {
                     Debug.logWarning(failed, MODULE);
